@@ -78,22 +78,35 @@ const getAllUsers = async () => {
 
 
 const showVolinteeredProjects = async (userid) =>{
-     const query = `
+    const query = `
         SELECT
         p.project_id,
         p.title,
+        p.thedate
         FROM public.projects p
-        INNER JOIN public.project_volunteers pu
-        ON p.project_id = pu.project_id
-        WHERE pu.user_id = $1
-        ORDER BY p.thedate;
-      `;
+        INNER JOIN public.project_volunteers pv
+        ON p.project_id = pv.project_id
+        WHERE pv.user_id = $1
+        ORDER BY p.thedate      `;
       const queryParams = [userid];
+
+
+      const results = await db.query(query, queryParams);
+      
+      return results.rows;
 }
 
+const unvolunteerFromProject = async(userId, projectId) => {
+    const query = `DELETE FROM project_volunteers 
+    WHERE user_id = $1 AND project_id = $2`;
+    const queryParams = [userId, projectId]
+
+    await db.query(query, queryParams);
+}
 
 export { createUser, 
     authenticateUser, 
     getAllUsers, 
-    showVolinteeredProjects };
+    showVolinteeredProjects,
+unvolunteerFromProject };
 

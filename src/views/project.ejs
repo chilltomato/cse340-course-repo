@@ -25,6 +25,15 @@
         <li><a href="/category/<%= category.category_id %>"><%= category.category_name %></a></li>
         <% }); %>
     </ul>
+    <% if (isLoggedIn) { %>
+        <% console.log(volunteered)%>
+        <% if (volunteered === false) {%>
+            <a href="/volunteer/<%= projectDetails.project_id %>">volunteer for this project</a>
+        <% } else { %>
+            <p>you volunteered for this project</p>
+            <a href="/unvolunteer/<%= projectDetails.project_id %>">unvolunteer from this project</a>
+        <% } %>
+    <% } %>
     <% if (user && user.role_name === 'admin') { %>
     <a href="/assign-categories/<%= projectDetails.project_id %>">Edit Categories</a>
     <a href="/editproject/<%= projectDetails.project_id %>">Edit Project</a>

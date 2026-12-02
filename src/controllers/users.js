@@ -2,7 +2,8 @@ import bcrypt from 'bcrypt';
 import { createUser, 
     authenticateUser, 
     getAllUsers, 
-    showVolinteeredProjects } from '../models/users.js';
+    showVolinteeredProjects,
+unvolunteerFromProject } from '../models/users.js';
 
 const showUserRegistrationForm = (req, res) => {
     res.render('register', { title: 'Register' });
@@ -77,14 +78,22 @@ const requireLogin = (req, res, next) => {
 };
 
 
-const showDashboard = (req, res) => {
+const showDashboard  = async (req, res) => {
     const title = "users";
     const user = req.session.user;
-    const projects = showVolinteeredProjects(user.id)
-    console.log(user)
+    const projects = await showVolinteeredProjects(user.user_id)
+    var areThereProjects = false;
+   
+    if (projects.length === 0) {
+    areThereProjects = false;
+    }
+    else {
+    areThereProjects = true;    
+    }
+    
+    console.log(projects)
     res.render('dashboard', { 
-        title, user, projects
-
+        title, user, projects, areThereProjects
     });
 };
 
@@ -113,7 +122,15 @@ const showUsersPage = async (req, res) =>{
     res.render ("users", {title, users})
 }
 
+const processUnvolunteering = async (req, res) =>{
+    const projectId = req.params.id;
+    const user = req.session.user;
 
+    await unvolunteerFromProject(user.user_id, projectId)
+    req.flash('success', 'Unvolunteered successfully!');
+    return res.redirect('/dashboard')
+
+}
 
 export { showUserRegistrationForm, 
     processUserRegistrationForm, 
@@ -123,4 +140,5 @@ export { showUserRegistrationForm,
     requireLogin,
 showDashboard,
 requireRole,
-showUsersPage };
+showUsersPage,
+processUnvolunteering };

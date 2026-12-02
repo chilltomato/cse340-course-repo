@@ -16,7 +16,8 @@ import { showProjectsPage,
     processNewProjectForm, 
     projectValidation,
     showEditProjectForm,
-    processEditProjectForm
+    processEditProjectForm,
+    prossessVolinteering
 } from './controllers/projects.js';
 import {showCategoriesPage, 
     showCategoriesdetailPage, 
@@ -26,7 +27,7 @@ import {showCategoriesPage,
     processNewCategoryForm,
     categoryValidation,
     showEditCategoryForm,
-    processEditCategoryForm
+    processEditCategoryForm,
 } from './controllers/categories.js';
 import { showUserRegistrationForm, 
     processUserRegistrationForm, 
@@ -36,12 +37,14 @@ import { showUserRegistrationForm,
     requireLogin,
 showDashboard,
 requireRole,
-showUsersPage } from './controllers/users.js'
+showUsersPage,
+processUnvolunteering } from './controllers/users.js'
 import { testErrorPage } from './controllers/errors.js';
 
 
 const router = express.Router();
 
+//routes for normal pages
 router.get('/', showHomePage);
 router.get('/organizations', showOrganizationsPage);
 router.get('/projects', showProjectsPage);
@@ -51,9 +54,13 @@ router.get('/project/:id', showProjectDetailspage);
 router.get('/category/:id', showCategoriesdetailPage)
 router.get('/logout', processLogout);
 
+//routes for user stuff
 router.get('/dashboard', requireLogin, showDashboard);
 router.get('/users', requireRole('admin'), showUsersPage);
+router.get('/volunteer/:id', requireLogin, prossessVolinteering)
+router.get('/unvolunteer/:id', requireLogin, processUnvolunteering)
 
+//routes for fourms
 router.get('/new-organization', requireRole('admin'), showNewOrganizationForm)
 router.get('/edit-organization/:id', requireRole('admin'), showEditOrganizationForm);
 router.get('/new-project', requireRole('admin'), showNewProjectForm);

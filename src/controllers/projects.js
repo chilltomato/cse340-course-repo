@@ -2,7 +2,9 @@ import { getAllProjects,
     getUpcomingProjects, 
     getProjectDetails, 
     createProject, 
-    updateProject } from '../models/projects.js';
+    updateProject,
+    volinteerForProject,
+isVolunteered} from '../models/projects.js';
 import {getAllOrganizations} from '../models/organizations.js'
 import{getcategorysByProjectId} from '../models/categories.js'
 import { body, validationResult } from 'express-validator';
@@ -18,7 +20,17 @@ const showProjectDetailspage = async (req, res) => {
     const projectId = req.params.id;
     const projectDetails = await getProjectDetails(projectId);
     const categories = await getcategorysByProjectId(projectId);
-    res.render('project', {title, projectDetails, categories});
+    //isVolunteered
+    var volunteered = false;
+    try {
+    const user = req.session.user;
+    volunteered = await isVolunteered(projectId, user.user_id);
+    } catch(e) {
+    volunteered = false;
+    }
+
+    console.log(volunteered)
+    res.render('project', {title, projectDetails, categories, volunteered});
 }
 
 const showNewProjectForm = async (req, res) => {
@@ -124,10 +136,21 @@ const processEditProjectForm = async (req, res) => {
 
 }
 
+const prossessVolinteering = async (req, res) => {
+    const projectId = req.params.id;
+    const user = req.session.user;
+    await volinteerForProject(user.user_id, projectId)
+
+    req.flash('success', 'Volunteered successfully!');
+    return res.redirect('/dashboard')
+}
+
+
 export {showProjectsPage, 
     showProjectDetailspage, 
     showNewProjectForm, 
     processNewProjectForm, 
     projectValidation,
     showEditProjectForm,
-    processEditProjectForm}
+    processEditProjectForm,
+    prossessVolinteering}

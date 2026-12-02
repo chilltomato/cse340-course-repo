@@ -8,7 +8,24 @@
     <p>Username: <%= user.email %></p>
     <% if (user && user.role_name === 'admin') { %>
         <a href="/users">users</a>
-<% } %>
+    <% } %>
+    <h1>volinteered projects</h1>
+    <% if (areThereProjects === true) { %>
+    <ul>
+     <% projects.forEach(project => { %> 
+        <li>
+            <div class="leftrightgrid">
+                <strong> <%= project.title %></strong>
+                <p><%= new Date(project.thedate).toISOString().split('T')[0]  %></p>
+                <a href="/unvolunteer/<%= project.project_id %>">unvolunteer from this project</a>
+            </div>
+        </li>
+        <% }); %>
+    </ul>
+    <% } else { %>
+    <p>you didn't sign up to volunteer anything</p>
+    <a href="/projects"> find some upcomming ones to sign up for</a>
+    <% } %> 
 </main>
 
 <%- include('partials/footer') %>

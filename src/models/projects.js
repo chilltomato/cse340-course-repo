@@ -311,6 +311,33 @@ const updateProject = async(projectId, title, description, location, date, organ
     return result.rows[0].projectid;
 }
 
+const volinteerForProject = async(projectId, userId) => {
+    const query = `
+        INSERT INTO project_volunteers (user_id, project_id)
+        VALUES ($1, $2);
+    `;
+    const queryParams = [projectId, userId]
+
+    await db.query(query, queryParams);
+}
+
+const isVolunteered = async(projectId, userId) => {
+    const query= `SELECt project_id
+    From project_volunteers 
+    where project_id = $1 and user_id = $2`
+    const queryParams = [projectId, userId];
+    const results = await db.query(query, queryParams);
+    const resultslength = results.rows.length
+
+
+    if (resultslength === 0) {
+        return false
+    }
+    else {
+        return true
+    }
+}
+
 export { getAllProjects, 
     getProjectsByOrganizationId, 
     getUpcomingProjects, 
@@ -318,4 +345,6 @@ export { getAllProjects,
     getProjectsByCategoryId, 
     createProject, 
     updateCategoryAssignments,
-    updateProject};
+    updateProject,
+    volinteerForProject,
+    isVolunteered};
