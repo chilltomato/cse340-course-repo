@@ -77,5 +77,23 @@ const getAllUsers = async () => {
 };
 
 
-export { createUser, authenticateUser, getAllUsers };
+const showVolinteeredProjects = async (userid) =>{
+     const query = `
+        SELECT
+        p.project_id,
+        p.title,
+        FROM public.projects p
+        INNER JOIN public.project_volunteers pu
+        ON p.project_id = pu.project_id
+        WHERE pu.user_id = $1
+        ORDER BY p.thedate;
+      `;
+      const queryParams = [userid];
+}
+
+
+export { createUser, 
+    authenticateUser, 
+    getAllUsers, 
+    showVolinteeredProjects };
 
